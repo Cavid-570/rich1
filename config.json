@@ -1,0 +1,60 @@
+{
+  "account_usd": 1000,
+  "max_risk_pct": 1.0,
+  "max_daily_risk_pct": 3.0,
+  "max_signals_per_day": 3,
+  "cooldown_minutes": 60,
+  "min_score": 80,
+  "min_rr": 2.0,
+  "leverage": 100,
+  "max_margin_pct": 30.0,
+  "symbols": [
+    "XAUUSD",
+    "XAGUSD"
+  ],
+  "entry_tf": "M5",
+  "trend_tf": "H1",
+  "setups": [
+    "bos",
+    "sweep"
+  ],
+  "stop_fallback": "atr:1.5",
+  "target": "2R",
+  "max_age_bars": 2,
+  "assumed_spread": {
+    "XAUUSD": 0.3,
+    "XAGUSD": 0.03
+  },
+  "assistants": {
+    "analyst": true,
+    "trader": true,
+    "news": true
+  },
+  "news_min_impact": "medium",
+  "mc_replays": 10000,
+  "mc_horizon": 24,
+  "briefing_symbols": [
+    "XAUUSD"
+  ],
+  "llm": {
+    "models": [
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash"
+    ],
+    "gap_sec": 6,
+    "max_calls": 14
+  },
+  "team": {
+    "min_aligned": 0.1,
+    "mc_min_lean": -0.1,
+    "weights": {
+      "technical": 0.25,
+      "entry_exit": 0.1,
+      "news": 0.1,
+      "dollar": 0.15,
+      "fundamental": 0.15,
+      "orderflow": 0.25
+    }
+  }
+}

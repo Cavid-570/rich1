@@ -1,0 +1,1 @@
+# Xarici kitabxana lazım deyil: yalniz Python standart kitabxanası (Python 3.9+).
