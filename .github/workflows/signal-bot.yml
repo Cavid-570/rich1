@@ -1,0 +1,48 @@
+name: gold-signal-bot
+
+on:
+  schedule:
+    - cron: "45 6 * * 1-5"          # səhər analizi: UTC 06:45 (Bakı 10:45)
+    - cron: "*/5 7-16 * * 1-5"      # siqnal axtarışı: UTC 07:00-16:55 (Bakı 11:00-20:55)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run | briefing | test (test: bütün bağlantıları yoxlayır)"
+        default: "test"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          MODE: ${{ github.event.inputs.mode }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "$MODE" = "test" ]; then python bot.py --test
+          elif [ "$MODE" = "briefing" ] || [ "$SCHEDULE" = "45 6 * * 1-5" ]; then python bot.py --briefing
+          else python bot.py; fi
+      - name: State saxla
+        run: |
+          mkdir -p state
+          git config user.name "signal-bot"
+          git config user.email "signal-bot@users.noreply.github.com"
+          git add state
+          git diff --cached --quiet || (git commit -m "state" && git pull --rebase -q && git push -q)
